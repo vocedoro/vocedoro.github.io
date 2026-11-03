@@ -1,0 +1,80 @@
+//@version=6
+// Volume X-Ray: 거래량 막대 하나를 매수 힘 / 매도 힘으로 나눠 보여주는 지표
+// - "캔들 위치(추정)": 종가가 고가-저가 범위 어디에서 끝났는지로 거래량을 나눔 (모든 종목·기간에서 동작, 추정치)
+// - "하위 타임프레임": 하위 봉들의 양봉/음봉 거래량을 합산 (더 정확하지만 과거 데이터 길이에 제한 있음)
+indicator("Volume X-Ray (매수/매도 힘)", shorttitle = "Vol X-Ray", format = format.volume)
+
+// ───────── 입력 ─────────
+grpCalc = "매수/매도 힘 계산"
+method  = input.string("캔들 위치(추정)", "계산 방식", options = ["캔들 위치(추정)", "하위 타임프레임"], group = grpCalc,
+     tooltip = "하위 타임프레임 방식은 차트 타임프레임보다 낮은 값을 골라야 합니다. 하위 봉 데이터가 없는 구간은 자동으로 캔들 위치 방식으로 계산합니다.")
+ltf     = input.timeframe("5", "하위 타임프레임", group = grpCalc)
+
+grpSig  = "신호 기준"
+domThr  = input.float(0.60, "우위 기준 (한쪽 비율 ≥)", minval = 0.5, maxval = 0.95, step = 0.01, group = grpSig,
+     tooltip = "매수 힘 비율이 이 값 이상이면 매수 우위, (1 - 값) 이하면 매도 우위, 그 사이는 '비등'으로 봅니다.")
+ovMode  = input.string("평균 대비", "압도 기준", options = ["평균 대비", "최고치 대비"], group = grpSig)
+ovLen   = input.int(20, "비교할 이전 봉 수", minval = 2, group = grpSig)
+ovMult  = input.float(1.5, "압도 배수", minval = 0.5, step = 0.1, group = grpSig,
+     tooltip = "한쪽 힘이 (이전 N봉 거래량 평균 또는 최고치 × 배수)보다 크면 '압도'로 판단합니다.")
+bigBody = input.float(1.0, "장대봉 기준 (몸통 ≥ ATR ×)", minval = 0.1, step = 0.1, group = grpSig)
+atrLen  = input.int(14, "ATR 기간", minval = 1, group = grpSig)
+showSig = input.bool(true, "신호 표시", group = grpSig)
+
+// ───────── 매수/매도 힘 계산 ─────────
+vol = nz(volume)
+
+rng      = high - low
+wickBuyR = rng > 0 ? (close - low) / rng : 0.5
+wickBuy  = vol * wickBuyR
+
+[lo_, lc_, lv_] = request.security_lower_tf(syminfo.tickerid, ltf, [open, close, volume])
+float ltfBuy = 0.0
+float ltfTot = 0.0
+int   n      = array.size(lv_)
+if n > 0
+    for i = 0 to n - 1
+        v = nz(array.get(lv_, i))
+        o = array.get(lo_, i)
+        c = array.get(lc_, i)
+        ltfTot += v
+        ltfBuy += c > o ? v : c < o ? 0.0 : v * 0.5
+
+useLtf  = method == "하위 타임프레임" and ltfTot > 0
+buyVol  = useLtf ? vol * (ltfBuy / ltfTot) : wickBuy
+sellVol = vol - buyVol
+buyPct  = vol > 0 ? buyVol / vol : 0.5
+
+// ───────── 신호 ─────────
+avgRef  = ta.sma(vol, ovLen)[1]
+hiRef   = ta.highest(vol, ovLen)[1]
+refVol  = (ovMode == "평균 대비" ? avgRef : hiRef) * ovMult
+
+buyOver  = buyVol  > refVol
+sellOver = sellVol > refVol
+buyDom   = buyPct >= domThr
+sellDom  = buyPct <= 1 - domThr
+
+atr     = ta.atr(atrLen)
+body    = math.abs(close - open)
+bigBull = close > open and body >= atr * bigBody
+bigBear = close < open and body >= atr * bigBody
+
+strongBull = bigBull and buyDom  and buyOver     // 장대 양봉 + 매수 우위 + 압도 → 상승 지속 가능성 ↑
+weakBull   = bigBull and not buyDom              // 장대 양봉인데 힘 비등 → 상승 지속 주의
+strongBear = bigBear and sellDom and sellOver    // 장대 음봉 + 매도 우위 + 압도 → 하락 지속 가능성 ↑
+weakBear   = bigBear and not sellDom             // 장대 음봉인데 힘 비등 → 하락 지속 주의
+
+// ───────── 그리기 ─────────
+// 전체 거래량(빨강) 위에 매수 힘(초록)을 겹쳐 그려, 막대 아래쪽 초록 = 매수 힘, 위쪽 빨강 = 매도 힘
+plot(vol,    "매도 힘", color = color.new(#ef5350, 10), style = plot.style_columns)
+plot(buyVol, "매수 힘", color = color.new(#26a69a, 10), style = plot.style_columns)
+plot(refVol, "압도 기준선", color = color.new(color.gray, 0), linewidth = 1)
+
+plotshape(showSig and strongBull, "강한 양봉", shape.triangleup,   location.top, color.new(#26a69a, 0), size = size.tiny)
+plotshape(showSig and strongBear, "강한 음봉", shape.triangledown, location.top, color.new(#ef5350, 0), size = size.tiny)
+plotshape(showSig and weakBull,   "비등 양봉", shape.xcross,       location.top, color.new(#26a69a, 40), size = size.tiny)
+plotshape(showSig and weakBear,   "비등 음봉", shape.xcross,       location.top, color.new(#ef5350, 40), size = size.tiny)
+
+alertcondition(strongBull, "강한 양봉 (매수 힘 압도)", "Vol X-Ray: 장대 양봉 + 매수 힘 압도")
+alertcondition(strongBear, "강한 음봉 (매도 힘 압도)", "Vol X-Ray: 장대 음봉 + 매도 힘 압도")
