@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Music&family=Montserrat:wght@300;400;500&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#d9d6d0;padding:40px;font-family:'Noto Sans KR',sans-serif;display:flex;flex-direction:column;gap:36px;align-items:center}
+.wrap{display:flex;flex-direction:column;gap:10px}
+.label{font:500 15px 'Noto Sans KR';color:#444}
+.card{width:540px;height:300px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+/* 1 클래식 아이보리 */
+.c1{background:#f7f2e8;color:#2b2620}
+.c1 .name{position:absolute;left:0;right:0;top:78px;text-align:center;font:700 40px 'Nanum Myeongjo';letter-spacing:14px;padding-left:14px}
+.c1 .rule{position:absolute;left:230px;right:230px;top:150px;height:1px;background:#b08d57}
+.c1 .role{position:absolute;left:0;right:0;top:162px;text-align:center;font:italic 400 26px 'Cormorant Garamond';color:#8a6d3f;letter-spacing:3px}
+.c1 .tel{position:absolute;left:0;right:0;bottom:38px;text-align:center;font:400 15px 'Montserrat';letter-spacing:3px;color:#5a5249}
+.c1 .frame{position:absolute;inset:14px;border:1px solid #d6c3a0}
+/* 2 건반 */
+.c2{background:#fff;color:#111}
+.c2 .keys{position:absolute;left:0;top:0;bottom:0;width:150px;background:#fff;border-right:1px solid #111}
+.c2 .keys i{position:absolute;left:0;width:150px;height:1px;background:#111}
+.c2 .keys b{position:absolute;left:0;width:92px;height:22px;background:#111}
+.c2 .info{position:absolute;left:192px;top:70px}
+.c2 .name{font:500 36px 'Noto Sans KR';letter-spacing:6px}
+.c2 .role{margin-top:6px;font:300 14px 'Montserrat';letter-spacing:8px;text-transform:uppercase;color:#555}
+.c2 .tel{position:absolute;left:192px;bottom:52px;font:400 16px 'Montserrat';letter-spacing:2px}
+.c2 .tel span{display:inline-block;width:18px;height:1px;background:#111;vertical-align:middle;margin-right:12px}
+/* 3 네이비 오선 */
+.c3{background:#1c2541;color:#efe6d2}
+.c3 .staff{position:absolute;left:0;right:0;top:118px}
+.c3 .staff i{display:block;height:1px;background:rgba(212,180,120,.55);margin-bottom:11px}
+.c3 .clef{position:absolute;left:34px;top:76px;font:96px 'Noto Music';color:#d4b478;line-height:1}
+.c3 .name{position:absolute;right:46px;top:44px;font:700 32px 'Gowun Batang';letter-spacing:8px}
+.c3 .role{position:absolute;right:48px;top:186px;font:italic 500 24px 'Cormorant Garamond';color:#d4b478;letter-spacing:2px}
+.c3 .tel{position:absolute;right:48px;bottom:34px;font:300 15px 'Montserrat';letter-spacing:3px}
+/* 4 미니멀 워터마크 */
+.c4{background:#fbfbfa;color:#1a1a1a}
+.c4 .wm{position:absolute;right:-18px;bottom:-50px;font:italic 400 170px 'Cormorant Garamond';color:#eeebe5;line-height:1}
+.c4 .name{position:absolute;left:44px;top:46px;font:500 26px 'Noto Sans KR';letter-spacing:4px}
+.c4 .role{position:absolute;left:44px;top:86px;font:400 12px 'Montserrat';letter-spacing:6px;color:#9a8f80}
+.c4 .tel{position:absolute;left:44px;bottom:44px;font:400 14px 'Montserrat';letter-spacing:2px}
+.c4 .dot{position:absolute;left:44px;top:124px;width:28px;height:2px;background:#1a1a1a}
+/* 5 블러시 + 세이지 */
+.c5{background:#f3e6e1;color:#3d3a36}
+.c5 .band{position:absolute;left:0;top:0;bottom:0;width:14px;background:#8fa38c}
+.c5 .circle{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:#ead4cc}
+.c5 .clef{position:absolute;right:56px;top:50px;font:104px 'Noto Music';color:#8fa38c;line-height:1}
+.c5 .role{position:absolute;left:52px;top:58px;font:italic 500 30px 'Cormorant Garamond';color:#8fa38c}
+.c5 .name{position:absolute;left:52px;top:102px;font:700 34px 'Gowun Batang';letter-spacing:6px}
+.c5 .tel{position:absolute;left:52px;bottom:44px;font:400 15px 'Montserrat';letter-spacing:2px;color:#5b564f}
+</style></head><body>
+
+<div class="wrap"><div class="label">1. 클래식 아이보리</div>
+<div class="card c1"><div class="frame"></div><div class="name">최혜영</div><div class="rule"></div><div class="role">Piano</div><div class="tel">010 · 7432 · 1021</div></div></div>
+
+<div class="wrap"><div class="label">2. 피아노 건반</div>
+<div class="card c2"><div class="keys" id="keys"></div>
+<div class="info"><div class="name">최혜영</div><div class="role">Piano</div></div>
+<div class="tel"><span></span>010-7432-1021</div></div></div>
+
+<div class="wrap"><div class="label">3. 네이비 오선지</div>
+<div class="card c3"><div class="staff"><i></i><i></i><i></i><i></i><i></i></div><div class="clef">𝄞</div>
+<div class="name">최혜영</div><div class="role">Piano</div><div class="tel">010-7432-1021</div></div></div>
+
+<div class="wrap"><div class="label">4. 미니멀 화이트</div>
+<div class="card c4"><div class="wm">Piano</div><div class="name">최혜영</div><div class="role">PIANO</div><div class="dot"></div><div class="tel">010-7432-1021</div></div></div>
+
+<div class="wrap"><div class="label">5. 블러시 &amp; 세이지</div>
+<div class="card c5"><div class="band"></div><div class="circle"></div><div class="clef">𝄞</div>
+<div class="role">Piano</div><div class="name">최혜영</div><div class="tel">010-7432-1021</div></div></div>
+
+<script>
+// 건반: 흰건반 7개(가로), 검은건반 패턴 2-3
+const k=document.getElementById('keys'),h=300/7;
+for(let i=1;i<7;i++){const l=document.createElement('i');l.style.top=(i*h)+'px';k.appendChild(l)}
+[1,2,4,5,6].forEach(i=>{const b=document.createElement('b');b.style.top=(i*h-11)+'px';k.appendChild(b)});
+</script>
+</body></html>
